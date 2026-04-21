@@ -1,0 +1,32 @@
+
+ANNOTATION BEHAVIOUR:
+
+Highlights: User selects text, a small colour picker appears near the selection with 5 swatches — #F5E642 (cream yellow), #A8D8A8 (soft green), #F4B8C1 (dusty rose), #B8D4F4 (pale blue), #D4D0CB (warm grey). Selecting a colour applies the highlight and stores it against the document hash and page number in localStorage.
+
+Notes: User clicks anywhere on the PDF canvas. A note card appears at that coordinate, 200px wide, with a textarea using Caveat font at 16px. The card has a subtle paper texture background (#FDFAF3). A small collapse button folds it to a 16px folded-corner indicator that sits at the anchor point. Notes are stored with their x,y coordinates relative to the page, the page number, and the document hash.
+
+Quote Capture: When text is selected and the Capture icon is tapped, the selected text is pulled into a card in the sidebar under a "Captures" section for that book. Each capture shows the text in a pull-quote style and the page number it came from.
+
+Bookmark: Clicking the Bookmark icon saves the current page number to localStorage for that document hash. On next load of the same document, the PDF opens directly to that page.
+
+Dictionary: User selects a word or short phrase, taps Dictionary icon. A small inline card appears near the selection showing: the word in bold, its standard definition in Inter 13px, and below a divider, a one-line contextual note in Caveat font that says something like "In this context: [brief plain English explanation]." For the prototype, the standard definition can be fetched from the Free Dictionary API (https://api.dictionaryapi.dev/api/v2/entries/en/[word]). The contextual explanation can be a simulated placeholder for now.
+
+Note Customisation: A settings icon in the sidebar header opens a small panel with 3 preset options shown as labelled swatches: "Ink on Cream" (#1C1C1C ink on #FDFAF3), "Chalk on Dark" (#E8E4DC ink on #2C2A27), "Pencil on White" (#4A4A4A ink on #FFFFFF). Selecting one updates all note cards instantly.
+
+SUBSTACK EXPORT:
+In the sidebar, each book has an Export button. Tapping it generates a formatted text block in a modal: book title at top in a serif heading, captured quotes in indented pull-quote blocks, margin notes in a lighter italic style beneath each capture. Two buttons at the bottom of the modal: "Copy for Substack" (copies to clipboard) and "Export as Image" (for now, just show a placeholder message saying "Image export coming soon"). The modal background is #1C1C1C, text is #F5F0E8, giving it a cinematic feel.
+
+READING PROGRESS:
+Track the highest page number the user has reached for each document hash. Show this as a thin progress bar on the book spine in the shelf sidebar. No numbers, no percentages visible on the reading canvas itself.
+
+VISUAL RULES — NON NEGOTIABLE:
+- No Bootstrap, no Material Design, no default browser UI components anywhere
+- No rounded-rectangle buttons with drop shadows
+- Every interactive element should feel considered and quiet
+- Colour palette: #1C1C1C (primary dark), #F5F0E8 (warm cream), #EADDCA (warm tan), #2C2A27 (deep background for dark elements)
+- The PDF canvas background behind the actual PDF pages should be #2C2A27, giving a dark reading table feel
+- All transitions are 180ms ease, nothing bouncy, nothing flashy
+- The product should feel like it was designed by someone who reads seriously, not by someone who designs apps
+
+PDF LOADING:
+Show a simple drop zone on first load — a centered box on the dark background that says "Drop a PDF to begin" in Inter, quiet and minimal. On drop, load the PDF via PDF.js and render it page by page into a scrollable canvas container. Store the filename and a simulated content hash (use a hash of the filename plus file size for the prototype) in localStorage.
