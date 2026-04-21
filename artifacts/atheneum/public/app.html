@@ -755,22 +755,26 @@ async function initPDF(data, hash, filename) {
   dropZone.classList.add('hidden');
   pdfContainer.classList.add('visible');
   document.getElementById('pages-wrapper').innerHTML = '';
+  let doc;
   try {
-    const doc = await pdfjsLib.getDocument({ data: data.slice(0) }).promise;
-    pdfDoc = doc; totalPages = doc.numPages;
-    annotations = await api('GET', '/api/annotations/' + encodeURIComponent(hash));
-    const lastPage = bookmarkPage();
-    await api('POST', '/api/documents', {
-      content_hash: hash, filename: currentDocTitle,
-      last_page: lastPage, highest_page: lastPage, total_pages: totalPages,
-    });
-    library = await api('GET', '/api/documents');
-    await renderAllPages(doc, hash, lastPage);
+    doc = await pdfjsLib.getDocument({ data: data.slice(0) }).promise;
   } catch (e) {
-    console.error(e);
-    toast('Could not load PDF');
+    console.error('PDF parse failed', e);
+    toast('Could not read this PDF');
     dropZone.classList.remove('hidden'); pdfContainer.classList.remove('visible');
+    return;
   }
+  pdfDoc = doc; totalPages = doc.numPages;
+  annotations = [];
+  try { annotations = await api('GET', '/api/annotations/' + encodeURIComponent(hash)); }
+  catch (e) { console.error('annotations fetch failed', e); toast('Saved annotations unavailable'); }
+  const lastPage = bookmarkPage();
+  api('POST', '/api/documents', {
+    content_hash: hash, filename: currentDocTitle,
+    last_page: lastPage, highest_page: lastPage, total_pages: totalPages,
+  }).then(() => api('GET', '/api/documents').then(d => { library = d; renderSidebar(); }))
+    .catch(err => console.error('document save failed', err));
+  await renderAllPages(doc, hash, lastPage);
 }
 
 function bookmarkPage() {
