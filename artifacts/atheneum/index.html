@@ -85,6 +85,28 @@ html, body {
 
 .page-canvas { display: block; }
 
+.text-layer {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  opacity: 1;
+  line-height: 1;
+  z-index: 5;
+  user-select: text;
+}
+.text-layer > span {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.text-layer ::selection { background: rgba(180, 180, 220, 0.4); }
+.text-layer .endOfContent {
+  display: block; position: absolute;
+  left: 0; top: 100%; right: 0; bottom: 0;
+  z-index: -1; cursor: default; user-select: none;
+}
+
 .annotation-layer {
   position: absolute; inset: 0;
   pointer-events: none;
@@ -758,15 +780,33 @@ async function renderAllPages(doc, hash) {
     canvas.className = 'page-canvas';
     canvas.width = vp.width; canvas.height = vp.height;
 
+    const tl = document.createElement('div');
+    tl.className = 'text-layer';
+    tl.style.width = vp.width + 'px';
+    tl.style.height = vp.height + 'px';
+    tl.style.setProperty('--scale-factor', scale);
+
     const al = document.createElement('div');
     al.className = 'annotation-layer';
     al.style.width = vp.width + 'px';
     al.style.height = vp.height + 'px';
 
-    pw.appendChild(canvas); pw.appendChild(al);
+    pw.appendChild(canvas); pw.appendChild(tl); pw.appendChild(al);
     wrapper.appendChild(pw);
 
     await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+
+    try {
+      const textContent = await page.getTextContent();
+      await pdfjsLib.renderTextLayer({
+        textContentSource: textContent,
+        container: tl,
+        viewport: vp,
+        textDivs: [],
+      }).promise;
+    } catch (err) {
+      console.warn('Text layer render failed for page', i, err);
+    }
 
     // Events
     pw.addEventListener('click', e => {
