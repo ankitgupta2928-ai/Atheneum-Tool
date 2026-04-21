@@ -177,14 +177,41 @@ html, body {
 .note-card.chalk-dark .note-header { border-bottom-color: rgba(232,228,220,0.08); }
 .note-header-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(28,28,28,0.25); }
 .note-card.chalk-dark .note-header-dot { background: rgba(232,228,220,0.25); }
-.note-collapse-btn {
+.note-collapse-btn, .note-delete-btn {
   width: 16px; height: 16px;
   background: none; border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   opacity: 0.4; transition: opacity var(--transition);
   color: inherit; padding: 0;
 }
-.note-collapse-btn:hover { opacity: 0.9; }
+.note-collapse-btn:hover, .note-delete-btn:hover { opacity: 0.9; }
+.note-header-actions { display: flex; gap: 4px; align-items: center; }
+
+.highlight-span { pointer-events: auto; cursor: pointer; }
+.highlight-span.removable:hover { opacity: 0.95; outline: 1px dashed rgba(28,28,28,0.4); }
+.bookmark-indicator { cursor: pointer; pointer-events: auto; }
+.bookmark-indicator:hover { background: #5a4a3a; }
+
+#hl-remove {
+  position: fixed; z-index: 210;
+  display: none;
+  background: var(--ink); color: var(--cream);
+  border: 1px solid rgba(245,240,232,0.15);
+  padding: 5px 11px; font-size: 11px;
+  letter-spacing: 0.05em; cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+#hl-remove.visible { display: block; }
+#hl-remove:hover { background: #2a2a2a; }
+
+.capture-actions { display: flex; gap: 6px; margin-top: 4px; }
+.capture-remove-btn {
+  font-size: 10px; color: rgba(28,28,28,0.32);
+  background: none; border: none; cursor: pointer;
+  padding: 0; letter-spacing: 0.04em;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.capture-remove-btn:hover { color: rgba(28,28,28,0.7); }
 .note-textarea {
   display: block;
   width: 100%; min-height: 80px;
@@ -527,6 +554,8 @@ body.mode-note { cursor: crosshair; }
   <div class="swatch" style="background:#D4D0CB" data-colour="#D4D0CB"></div>
 </div>
 
+<button id="hl-remove">Remove highlight</button>
+
 <div id="dict-card">
   <button class="dict-close" id="dict-close">&#x2715;</button>
   <div id="dict-loading">Looking up&hellip;</div>
@@ -587,6 +616,13 @@ body.mode-note { cursor: crosshair; }
       <line x1="5.5" y1="8.5" x2="10.5" y2="8.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
       <line x1="5.5" y1="11" x2="8.5" y2="11" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
       <path d="M13 8.5 Q15.5 8.5 15.5 11 Q15.5 13.5 13 13.5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button class="tool-btn" id="tool-undo" title="Undo">
+    <span class="tool-tooltip">Undo (Ctrl/Cmd+Z)</span>
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <path d="M5 7 H11 Q14 7 14 10 Q14 13 11 13 H7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      <polyline points="7,4 4,7 7,10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
     </svg>
   </button>
   <div class="toolbar-spacer"></div>
@@ -681,6 +717,8 @@ let pendingPageNum = null;
 let library = [];
 let annotations = []; // current doc annotations
 let pageBlobs = {}; // cached PDF data by hash for in-memory re-open
+const undoStack = [];
+const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
 
 // ── API helpers ────────────────────────────────
 async function api(method, url, body) {
@@ -836,7 +874,11 @@ async function renderAllPages(doc, hash, scrollToPage) {
 
     restoreHighlights(al, i);
     restoreNotes(al, i);
-    if (annotations.some(a => a.type === 'bookmark' && a.page_number === i) && i === bookmarkPage()) addBookmarkIndicator(pw);
+    if (i === bookmarkPage()) {
+      const bm = annotations.filter(a => a.type === 'bookmark' && a.page_number === i)
+        .sort((x,y) => new Date(y.created_at) - new Date(x.created_at))[0];
+      if (bm) addBookmarkIndicator(pw, bm.id);
+    }
   }
 
   if (scrollToPage > 1) {
@@ -879,19 +921,30 @@ function getVisiblePage() {
   return cur;
 }
 
-function addBookmarkIndicator(pw) {
-  const ind = document.createElement('div'); ind.className = 'bookmark-indicator'; pw.appendChild(ind);
+function addBookmarkIndicator(pw, annotId) {
+  const ind = document.createElement('div');
+  ind.className = 'bookmark-indicator';
+  if (annotId != null) ind.dataset.annotId = annotId;
+  ind.title = 'Click to remove bookmark';
+  ind.addEventListener('click', e => {
+    e.stopPropagation();
+    const id = parseInt(ind.dataset.annotId, 10);
+    const a = annotations.find(x => x.id === id);
+    if (a) deleteAnnotation(a, true);
+  });
+  pw.appendChild(ind);
 }
 
 async function bookmarkCurrent(page, pw) {
   // Remove old bookmark indicators visually; backend keeps history but bookmarkPage() picks newest
   document.querySelectorAll('.bookmark-indicator').forEach(b => b.remove());
-  addBookmarkIndicator(pw);
   try {
     const saved = await api('POST', '/api/annotations', {
       document_hash: currentDocHash, type: 'bookmark', page_number: page,
     });
     annotations.push(saved);
+    addBookmarkIndicator(pw, saved.id);
+    pushUndo({ action: 'create', annotation: saved });
     toast('Page ' + page + ' bookmarked');
   } catch(e) { toast('Could not save bookmark'); }
 }
@@ -949,9 +1002,7 @@ async function applyHighlight(colour) {
   const hlRects = [];
   rects.forEach(r => {
     if (r.width < 2) return;
-    const hl = { x: (r.left - pr.left) / pr.width, y: (r.top - pr.top) / pr.height, w: r.width / pr.width, h: r.height / pr.height };
-    hlRects.push(hl);
-    renderHLRect(al, hl, colour, pr.width, pr.height);
+    hlRects.push({ x: (r.left - pr.left) / pr.width, y: (r.top - pr.top) / pr.height, w: r.width / pr.width, h: r.height / pr.height });
   });
   const payload = { rects: hlRects, text: pendingSelection };
   try {
@@ -960,17 +1011,25 @@ async function applyHighlight(colour) {
       content: JSON.stringify(payload), color: colour,
     });
     annotations.push(saved);
+    hlRects.forEach(r => renderHLRect(al, r, colour, pr.width, pr.height, saved.id));
+    pushUndo({ action: 'create', annotation: saved });
   } catch(e) { toast('Could not save highlight'); }
   window.getSelection()?.removeAllRanges();
   pendingRange = null; pendingSelection = null;
 }
 
-function renderHLRect(al, hl, colour, w, h) {
+function renderHLRect(al, hl, colour, w, h, annotId) {
   const el = document.createElement('div');
-  el.className = 'highlight-span';
+  el.className = 'highlight-span removable';
+  if (annotId != null) el.dataset.annotId = annotId;
   el.style.left = (hl.x * w) + 'px'; el.style.top = (hl.y * h) + 'px';
   el.style.width = (hl.w * w) + 'px'; el.style.height = (hl.h * h) + 'px';
   el.style.background = colour;
+  el.addEventListener('click', e => {
+    e.stopPropagation();
+    if (annotId == null) return;
+    showHighlightRemove(e.clientX, e.clientY, annotId);
+  });
   al.appendChild(el);
 }
 
@@ -980,10 +1039,31 @@ function restoreHighlights(al, pageNum) {
   annotations.filter(a => a.type === 'highlight' && a.page_number === pageNum).forEach(a => {
     try {
       const data = JSON.parse(a.content || '{}');
-      (data.rects || []).forEach(r => renderHLRect(al, r, a.color || '#F5E642', w, h));
+      (data.rects || []).forEach(r => renderHLRect(al, r, a.color || '#F5E642', w, h, a.id));
     } catch(e) {}
   });
 }
+
+// Highlight remove popover
+const hlRemoveBtn = document.getElementById('hl-remove');
+let hlRemoveTargetId = null;
+function showHighlightRemove(x, y, annotId) {
+  hlRemoveTargetId = annotId;
+  hlRemoveBtn.style.left = Math.min(x, window.innerWidth - 160) + 'px';
+  hlRemoveBtn.style.top = Math.max(y - 32, 48) + 'px';
+  hlRemoveBtn.classList.add('visible');
+}
+function hideHighlightRemove() { hlRemoveBtn.classList.remove('visible'); hlRemoveTargetId = null; }
+hlRemoveBtn.addEventListener('click', async () => {
+  if (hlRemoveTargetId == null) return;
+  const a = annotations.find(x => x.id === hlRemoveTargetId);
+  if (!a) { hideHighlightRemove(); return; }
+  await deleteAnnotation(a, true);
+  hideHighlightRemove();
+});
+document.addEventListener('mousedown', e => {
+  if (!e.target.closest('#hl-remove') && !e.target.closest('.highlight-span')) hideHighlightRemove();
+});
 
 // ── Notes ──────────────────────────────────────
 let dragTarget = null, dragOffX = 0, dragOffY = 0;
@@ -996,6 +1076,7 @@ async function createNote(al, hash, page, x, y, text) {
     });
     annotations.push(saved);
     renderNote(al, saved);
+    pushUndo({ action: 'create', annotation: saved });
     renderSidebar();
   } catch(e) { toast('Could not create note'); }
 }
@@ -1013,10 +1094,15 @@ function renderNote(al, nd) {
   const hdr = document.createElement('div');
   hdr.className = 'note-header';
   const dot = document.createElement('div'); dot.className = 'note-header-dot';
+  const actions = document.createElement('div'); actions.className = 'note-header-actions';
   const colBtn = document.createElement('button');
-  colBtn.className = 'note-collapse-btn';
+  colBtn.className = 'note-collapse-btn'; colBtn.title = 'Collapse';
   colBtn.innerHTML = '<svg width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,6 5,2 9,6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  hdr.appendChild(dot); hdr.appendChild(colBtn);
+  const delBtn = document.createElement('button');
+  delBtn.className = 'note-delete-btn'; delBtn.title = 'Delete note';
+  delBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  actions.appendChild(colBtn); actions.appendChild(delBtn);
+  hdr.appendChild(dot); hdr.appendChild(actions);
 
   const ta = document.createElement('textarea');
   ta.className = 'note-textarea';
@@ -1045,6 +1131,8 @@ function renderNote(al, nd) {
   colBtn.addEventListener('click', () => {
     nd._collapsed = true; card.remove(); renderCollapsed(al, nd, w, h);
   });
+
+  delBtn.addEventListener('click', () => deleteAnnotation(nd, true));
 }
 
 function renderCollapsed(al, nd, w, h) {
@@ -1095,10 +1183,79 @@ async function captureText(text, page) {
       document_hash: currentDocHash, type: 'capture', page_number: page || getVisiblePage(), content: text,
     });
     annotations.push(saved);
+    pushUndo({ action: 'create', annotation: saved });
     toast('Captured');
     library = await api('GET', '/api/documents');
     renderSidebar();
   } catch(e) { toast('Could not save capture'); }
+}
+
+// ── Undo / Delete ──────────────────────────────
+function pushUndo(entry) {
+  undoStack.push(entry);
+  if (undoStack.length > 50) undoStack.shift();
+}
+
+async function undo() {
+  const last = undoStack.pop();
+  if (!last) { toast('Nothing to undo'); return; }
+  if (last.action === 'create') {
+    await deleteAnnotation(last.annotation, false);
+    toast('Undone');
+  } else if (last.action === 'delete') {
+    const a = last.annotation;
+    try {
+      const re = await api('POST', '/api/annotations', {
+        document_hash: a.document_hash || currentDocHash,
+        type: a.type, page_number: a.page_number,
+        x_position: a.x_position, y_position: a.y_position,
+        content: a.content, color: a.color,
+      });
+      annotations.push(re);
+      addAnnotationToDOM(re);
+      toast('Restored');
+      renderSidebar();
+    } catch (e) { toast('Could not restore'); }
+  }
+}
+
+async function deleteAnnotation(a, recordUndo) {
+  try { await api('DELETE', '/api/annotations/' + a.id); }
+  catch (e) { toast('Could not delete'); return; }
+  annotations = annotations.filter(x => x.id !== a.id);
+  if (recordUndo) pushUndo({ action: 'delete', annotation: a });
+  removeAnnotationFromDOM(a);
+  if (a.type === 'capture' || a.type === 'note') {
+    try { library = await api('GET', '/api/documents'); } catch(e){}
+    renderSidebar();
+  }
+}
+
+function removeAnnotationFromDOM(a) {
+  if (a.type === 'note') {
+    document.querySelectorAll('[data-note-id="' + a.id + '"]').forEach(el => el.remove());
+  } else if (a.type === 'highlight') {
+    document.querySelectorAll('.highlight-span[data-annot-id="' + a.id + '"]').forEach(el => el.remove());
+  } else if (a.type === 'bookmark') {
+    document.querySelectorAll('.bookmark-indicator[data-annot-id="' + a.id + '"]').forEach(el => el.remove());
+  }
+}
+
+function addAnnotationToDOM(a) {
+  const pw = document.querySelector('.page-wrapper[data-page="' + a.page_number + '"]');
+  if (!pw) return;
+  const al = pw.querySelector('.annotation-layer');
+  if (a.type === 'note') renderNote(al, a);
+  else if (a.type === 'highlight') {
+    const w = pw.offsetWidth, h = pw.offsetHeight;
+    try {
+      const data = JSON.parse(a.content || '{}');
+      (data.rects || []).forEach(r => renderHLRect(al, r, a.color || '#F5E642', w, h, a.id));
+    } catch(e) {}
+  } else if (a.type === 'bookmark') {
+    document.querySelectorAll('.bookmark-indicator').forEach(b => b.remove());
+    addBookmarkIndicator(pw, a.id);
+  }
 }
 
 // ── Dictionary ─────────────────────────────────
@@ -1156,6 +1313,8 @@ fab.addEventListener('click', () => {
   toolbar.classList.toggle('visible');
   if (!toolbar.classList.contains('visible')) setMode(null);
 });
+
+document.getElementById('tool-undo').addEventListener('click', () => undo());
 
 document.querySelectorAll('.tool-btn[data-mode]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -1253,7 +1412,13 @@ function renderSpine(container, book) {
       cc.className = 'capture-card';
       const t = cap.content || '';
       const preview = t.length > 160 ? t.slice(0, 160) + '\u2026' : t;
-      cc.innerHTML = `<div class="capture-quote">${esc(preview)}</div><div class="capture-page">p.\u00a0${cap.page_number}</div>`;
+      cc.innerHTML = `<div class="capture-quote">${esc(preview)}</div>
+        <div class="capture-page">p.\u00a0${cap.page_number}</div>
+        <div class="capture-actions"><button class="capture-remove-btn" data-cap-id="${cap.id}">remove</button></div>`;
+      cc.querySelector('.capture-remove-btn').addEventListener('click', e => {
+        e.stopPropagation();
+        deleteAnnotation(cap, true);
+      });
       sec.appendChild(cc);
     });
     if (caps.length > 3) {
@@ -1336,10 +1501,21 @@ document.getElementById('export-image-btn').addEventListener('click', () => toas
 // ── Keyboard ───────────────────────────────────
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    setMode(null); hideColourPicker();
+    setMode(null); hideColourPicker(); hideHighlightRemove();
     document.getElementById('dict-card').classList.remove('visible');
     closeSidebar(); exportModal.classList.remove('visible');
     toolbar.classList.remove('visible');
+    return;
+  }
+  // Undo: Cmd+Z (Mac) / Ctrl+Z (others). Redo (Shift) intentionally not supported yet.
+  const mod = isMac ? e.metaKey : e.ctrlKey;
+  if (mod && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
+    // Don't intercept inside textareas/inputs — let native undo work there
+    const t = e.target;
+    const tag = (t && t.tagName) || '';
+    if (tag === 'TEXTAREA' || tag === 'INPUT' || (t && t.isContentEditable)) return;
+    e.preventDefault();
+    undo();
   }
 });
 
