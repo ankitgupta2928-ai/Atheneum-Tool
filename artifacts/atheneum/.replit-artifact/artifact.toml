@@ -18,14 +18,16 @@ localPort = 18257
 run = "pnpm --filter @workspace/atheneum run dev"
 
 [services.production]
-build = [ "pnpm", "--filter", "@workspace/atheneum", "run", "build" ]
-publicDir = "artifacts/atheneum/dist/public"
-serve = "static"
 
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
+[services.production.run]
+args = ["node", "artifacts/atheneum/server.js"]
+
+[services.production.run.env]
+PORT = "18257"
+NODE_ENV = "production"
+
+[services.production.health.startup]
+path = "/healthz"
 
 [services.env]
 PORT = "18257"
-BASE_PATH = "/"

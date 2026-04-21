@@ -6,7 +6,7 @@
 <title>Atheneum</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -18,11 +18,6 @@
   --card-bg: #FDFAF3;
   --sidebar-bg: #F5F0E8;
   --transition: 180ms ease;
-  --highlight-yellow: #F5E642;
-  --highlight-green: #A8D8A8;
-  --highlight-rose: #F4B8C1;
-  --highlight-blue: #B8D4F4;
-  --highlight-grey: #D4D0CB;
 }
 
 html, body {
@@ -32,8 +27,38 @@ html, body {
   color: var(--ink);
 }
 
+#topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 40px;
+  background: var(--ink);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px;
+  z-index: 350;
+  border-bottom: 1px solid rgba(245,240,232,0.06);
+}
+.brand-mark {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px; font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(245,240,232,0.92);
+}
+.user-zone {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 12px; color: rgba(245,240,232,0.55);
+  letter-spacing: 0.02em;
+}
+.user-name { font-weight: 400; }
+.signout-link {
+  color: rgba(245,240,232,0.45);
+  text-decoration: none;
+  font-size: 11px; letter-spacing: 0.06em;
+  border: 1px solid transparent;
+  padding: 3px 9px;
+  transition: color var(--transition), border-color var(--transition);
+}
+.signout-link:hover { color: var(--cream); border-color: rgba(245,240,232,0.18); }
+
 #drop-zone {
-  position: fixed; inset: 0; z-index: 100;
+  position: fixed; top: 40px; left: 0; right: 0; bottom: 0; z-index: 100;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: var(--deep);
   transition: background var(--transition);
@@ -43,16 +68,15 @@ html, body {
 
 .drop-label {
   font-family: 'Inter', sans-serif;
-  font-size: 15px; font-weight: 400; letter-spacing: 0.04em;
+  font-size: 14px; font-weight: 400; letter-spacing: 0.04em;
   color: rgba(245,240,232,0.45);
   user-select: none;
-  display: flex; flex-direction: column; align-items: center; gap: 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
 }
 .drop-label svg { opacity: 0.3; }
-
 .drop-file-btn {
-  margin-top: 8px;
-  padding: 8px 20px;
+  margin-top: 6px;
+  padding: 8px 22px;
   border: 1px solid rgba(245,240,232,0.18);
   background: transparent;
   color: rgba(245,240,232,0.5);
@@ -61,11 +85,21 @@ html, body {
   cursor: pointer;
   transition: border-color var(--transition), color var(--transition);
 }
-.drop-file-btn:hover { border-color: rgba(245,240,232,0.4); color: rgba(245,240,232,0.8); }
+.drop-file-btn:hover { border-color: rgba(245,240,232,0.4); color: rgba(245,240,232,0.85); }
 #file-input { display: none; }
 
+.drop-or { font-size: 11px; color: rgba(245,240,232,0.25); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 18px; }
+.open-saved-link {
+  font-size: 12px; color: rgba(245,240,232,0.55);
+  background: none; border: none; cursor: pointer; letter-spacing: 0.04em;
+  padding: 4px 8px; text-decoration: underline; text-underline-offset: 4px;
+  text-decoration-color: rgba(245,240,232,0.2);
+  transition: color var(--transition);
+}
+.open-saved-link:hover { color: var(--cream); }
+
 #pdf-container {
-  position: fixed; inset: 0;
+  position: fixed; top: 40px; left: 0; right: 0; bottom: 0;
   overflow-y: auto; overflow-x: hidden;
   background: var(--deep);
   display: none;
@@ -100,7 +134,7 @@ html, body {
   cursor: text;
   transform-origin: 0% 0%;
 }
-.text-layer ::selection { background: rgba(180, 180, 220, 0.4); }
+.text-layer ::selection { background: rgba(180,180,220,0.4); }
 .text-layer .endOfContent {
   display: block; position: absolute;
   left: 0; top: 100%; right: 0; bottom: 0;
@@ -134,22 +168,15 @@ html, body {
 .note-card.ink-cream { background: #FDFAF3; color: #1C1C1C; }
 .note-card.chalk-dark { background: #2C2A27; color: #E8E4DC; border-color: rgba(232,228,220,0.15); }
 .note-card.pencil-white { background: #FFFFFF; color: #4A4A4A; border-color: rgba(74,74,74,0.15); }
-
 .note-header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 6px 8px 4px;
   border-bottom: 1px solid rgba(28,28,28,0.08);
-  cursor: move;
-  user-select: none;
+  cursor: move; user-select: none;
 }
 .note-card.chalk-dark .note-header { border-bottom-color: rgba(232,228,220,0.08); }
-
-.note-header-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: rgba(28,28,28,0.25);
-}
+.note-header-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(28,28,28,0.25); }
 .note-card.chalk-dark .note-header-dot { background: rgba(232,228,220,0.25); }
-
 .note-collapse-btn {
   width: 16px; height: 16px;
   background: none; border: none; cursor: pointer;
@@ -158,7 +185,6 @@ html, body {
   color: inherit; padding: 0;
 }
 .note-collapse-btn:hover { opacity: 0.9; }
-
 .note-textarea {
   display: block;
   width: 100%; min-height: 80px;
@@ -167,7 +193,6 @@ html, body {
   font-family: 'Caveat', cursive; font-size: 16px; line-height: 1.45;
   color: inherit;
 }
-
 .note-collapsed {
   position: absolute;
   width: 22px; height: 22px;
@@ -186,7 +211,6 @@ html, body {
   box-shadow: 2px 4px 16px rgba(0,0,0,0.18);
 }
 #colour-picker.visible { display: flex; }
-
 .swatch {
   width: 20px; height: 20px; border-radius: 50%;
   cursor: pointer; border: 1.5px solid rgba(28,28,28,0.1);
@@ -227,10 +251,9 @@ html, body {
   transition: transform var(--transition), box-shadow var(--transition);
 }
 #fab:hover { transform: scale(1.05); box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
-#fab svg { pointer-events: none; }
 
 #toolbar {
-  position: fixed; right: 0; top: 0; bottom: 0; z-index: 290;
+  position: fixed; right: 0; top: 40px; bottom: 0; z-index: 290;
   width: 56px;
   background: var(--ink);
   display: flex; flex-direction: column; align-items: center;
@@ -239,7 +262,6 @@ html, body {
   transition: transform var(--transition);
 }
 #toolbar.visible { transform: translateX(0); }
-
 .tool-btn {
   position: relative;
   width: 40px; height: 40px;
@@ -252,7 +274,6 @@ html, body {
 }
 .tool-btn:hover { color: var(--cream); background: rgba(245,240,232,0.08); }
 .tool-btn.active { color: var(--cream); background: rgba(245,240,232,0.12); }
-
 .tool-tooltip {
   position: absolute; right: 54px; top: 50%; transform: translateY(-50%);
   background: var(--ink); color: var(--cream);
@@ -263,9 +284,7 @@ html, body {
   border: 1px solid rgba(245,240,232,0.1);
 }
 .tool-btn:hover .tool-tooltip { opacity: 1; }
-
 .toolbar-spacer { flex: 1; }
-
 .shelf-btn {
   position: relative;
   width: 40px; height: 40px;
@@ -277,7 +296,6 @@ html, body {
   margin-top: 16px;
 }
 .shelf-btn:hover { color: var(--cream); background: rgba(245,240,232,0.08); }
-
 .shelf-tooltip {
   position: absolute; right: 54px; top: 50%; transform: translateY(-50%);
   background: var(--ink); color: var(--cream);
@@ -290,7 +308,7 @@ html, body {
 .shelf-btn:hover .shelf-tooltip { opacity: 1; }
 
 #sidebar {
-  position: fixed; right: 0; top: 0; bottom: 0; z-index: 280;
+  position: fixed; right: 0; top: 40px; bottom: 0; z-index: 280;
   width: 300px;
   background: var(--sidebar-bg);
   transform: translateX(100%);
@@ -299,18 +317,15 @@ html, body {
   box-shadow: -4px 0 32px rgba(0,0,0,0.3);
 }
 #sidebar.visible { transform: translateX(0); }
-
 #sidebar-overlay {
-  position: fixed; inset: 0; z-index: 270;
+  position: fixed; top: 40px; left: 0; right: 0; bottom: 0; z-index: 270;
   background: rgba(0,0,0,0.2);
   display: none;
-  transition: opacity var(--transition);
 }
 #sidebar-overlay.visible { display: block; }
-
 .sidebar-header {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 20px 18px 16px;
+  padding: 18px 18px 14px;
   border-bottom: 1px solid rgba(28,28,28,0.1);
   flex-shrink: 0;
 }
@@ -319,7 +334,6 @@ html, body {
   text-transform: uppercase; color: rgba(28,28,28,0.4);
 }
 .sidebar-header-actions { display: flex; gap: 4px; align-items: center; }
-
 .sidebar-icon-btn {
   width: 28px; height: 28px; background: none; border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
@@ -327,15 +341,12 @@ html, body {
   transition: color var(--transition), background var(--transition);
 }
 .sidebar-icon-btn:hover { color: var(--ink); background: rgba(28,28,28,0.06); }
-
 .sidebar-close {
   width: 28px; height: 28px; background: none; border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   border-radius: 3px; color: rgba(28,28,28,0.38);
-  transition: color var(--transition);
 }
 .sidebar-close:hover { color: var(--ink); }
-
 .sidebar-body { flex: 1; overflow-y: auto; }
 
 #settings-panel {
@@ -354,7 +365,7 @@ html, body {
 .theme-opt {
   display: flex; align-items: center; gap: 10px;
   cursor: pointer; padding: 6px 8px;
-  border: 1px solid rgba(28,28,28,0.08); border-radius: 3px;
+  border: 1px solid rgba(28,28,28,0.08);
   transition: border-color var(--transition), background var(--transition);
 }
 .theme-opt:hover { border-color: rgba(28,28,28,0.2); background: rgba(28,28,28,0.02); }
@@ -370,18 +381,16 @@ html, body {
 }
 .book-spine:hover { background: rgba(28,28,28,0.03); }
 .book-spine.active-book { background: rgba(28,28,28,0.05); }
-
 .book-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 4px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .book-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 .book-badge {
   font-size: 10px; letter-spacing: 0.03em;
   padding: 1px 6px;
   background: rgba(28,28,28,0.07);
-  border-radius: 2px;
   color: rgba(28,28,28,0.5);
 }
-.book-progress { height: 2px; background: rgba(28,28,28,0.08); border-radius: 1px; overflow: hidden; }
-.book-progress-fill { height: 100%; background: rgba(28,28,28,0.35); border-radius: 1px; transition: width 0.4s ease; }
+.book-progress { height: 2px; background: rgba(28,28,28,0.08); overflow: hidden; }
+.book-progress-fill { height: 100%; background: rgba(28,28,28,0.35); transition: width 0.4s ease; }
 
 .captures-section { padding: 10px 0 0; }
 .captures-heading {
@@ -406,6 +415,8 @@ html, body {
 }
 .book-export-btn:hover { border-color: rgba(28,28,28,0.45); color: var(--ink); }
 
+.empty-state { padding: 32px 18px; text-align: center; color: rgba(28,28,28,0.35); font-size: 12px; line-height: 1.6; }
+
 #export-modal {
   position: fixed; inset: 0; z-index: 400;
   display: none; align-items: center; justify-content: center;
@@ -420,8 +431,8 @@ html, body {
   box-shadow: 0 20px 80px rgba(0,0,0,0.6);
 }
 .export-title {
-  font-size: 20px; font-weight: 600; margin-bottom: 24px;
-  font-family: Georgia, serif;
+  font-size: 22px; font-weight: 500; margin-bottom: 24px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   border-bottom: 1px solid rgba(245,240,232,0.1);
   padding-bottom: 16px; color: var(--cream);
 }
@@ -443,12 +454,11 @@ html, body {
   position: absolute; top: 14px; right: 16px;
   background: none; border: none; cursor: pointer;
   color: rgba(245,240,232,0.35); font-size: 18px; line-height: 1;
-  transition: color var(--transition);
 }
 .export-close-btn:hover { color: var(--cream); }
 
 #toast {
-  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
   background: var(--ink); color: var(--cream);
   padding: 8px 18px; font-size: 12px; letter-spacing: 0.04em;
   opacity: 0; transition: opacity 200ms ease;
@@ -473,13 +483,19 @@ html, body {
 .sidebar-body::-webkit-scrollbar { width: 3px; }
 .sidebar-body::-webkit-scrollbar-thumb { background: rgba(28,28,28,0.1); }
 
-body.mode-highlight { cursor: text; }
+body.mode-highlight, body.mode-capture, body.mode-dict { cursor: text; }
 body.mode-note { cursor: crosshair; }
-body.mode-capture { cursor: text; }
-body.mode-dict { cursor: text; }
 </style>
 </head>
 <body>
+
+<div id="topbar">
+  <div class="brand-mark">Atheneum</div>
+  <div class="user-zone">
+    <span class="user-name" id="user-name"></span>
+    <a class="signout-link" href="/auth/logout">Sign out</a>
+  </div>
+</div>
 
 <div id="drop-zone">
   <div class="drop-label">
@@ -492,6 +508,10 @@ body.mode-dict { cursor: text; }
     <span>Drop a PDF to begin</span>
     <button class="drop-file-btn" id="browse-btn">Browse files</button>
     <input type="file" id="file-input" accept="application/pdf">
+    <div id="library-hint" style="display:none">
+      <div class="drop-or">or</div>
+      <button class="open-saved-link" id="open-library-btn">Open your library</button>
+    </div>
   </div>
 </div>
 
@@ -606,21 +626,15 @@ body.mode-dict { cursor: text; }
     <div class="settings-label">Note Style</div>
     <div class="theme-options">
       <div class="theme-opt selected" data-theme="ink-cream">
-        <div class="theme-swatch" style="background:#FDFAF3">
-          <div style="width:65%;height:2px;background:#1C1C1C;border-radius:1px"></div>
-        </div>
+        <div class="theme-swatch" style="background:#FDFAF3"><div style="width:65%;height:2px;background:#1C1C1C"></div></div>
         <span class="theme-name">Ink on Cream</span>
       </div>
       <div class="theme-opt" data-theme="chalk-dark">
-        <div class="theme-swatch" style="background:#2C2A27">
-          <div style="width:65%;height:2px;background:#E8E4DC;border-radius:1px"></div>
-        </div>
+        <div class="theme-swatch" style="background:#2C2A27"><div style="width:65%;height:2px;background:#E8E4DC"></div></div>
         <span class="theme-name">Chalk on Dark</span>
       </div>
       <div class="theme-opt" data-theme="pencil-white">
-        <div class="theme-swatch" style="background:#FFFFFF">
-          <div style="width:65%;height:2px;background:#4A4A4A;border-radius:1px"></div>
-        </div>
+        <div class="theme-swatch" style="background:#FFFFFF"><div style="width:65%;height:2px;background:#4A4A4A"></div></div>
         <span class="theme-name">Pencil on White</span>
       </div>
     </div>
@@ -653,61 +667,32 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 // ── State ──────────────────────────────────────
+let me = null;
 let pdfDoc = null;
 let currentDocHash = null;
 let currentDocTitle = 'Untitled';
+let currentDocFile = null; // ArrayBuffer cache for re-rendering
+let totalPages = 0;
 let currentMode = null;
 let noteTheme = 'ink-cream';
 let pendingSelection = null;
 let pendingRange = null;
-let totalPages = 0;
+let pendingPageNum = null;
+let library = [];
+let annotations = []; // current doc annotations
+let pageBlobs = {}; // cached PDF data by hash for in-memory re-open
 
-const SAMPLE_BOOKS = [
-  { hash: 'sample_meditations', title: 'Meditations', pages: 254 },
-  { hash: 'sample_remains',    title: 'The Remains of the Day', pages: 288 },
-  { hash: 'sample_pascal',     title: 'Pens\u00e9es', pages: 340 },
-];
-
-// ── Storage ────────────────────────────────────
-function sk(hash, type) { return 'atheneum_' + hash + '_' + type; }
-function ls(hash, type) {
-  try { const v = localStorage.getItem(sk(hash, type)); return v ? JSON.parse(v) : null; }
-  catch(e) { return null; }
-}
-function ss(hash, type, data) {
-  try { localStorage.setItem(sk(hash, type), JSON.stringify(data)); } catch(e){}
-}
-
-function getBooks() {
-  const raw = localStorage.getItem('atheneum_books');
-  const real = raw ? JSON.parse(raw) : [];
-  const all = [...SAMPLE_BOOKS];
-  real.forEach(b => { if (!all.find(s => s.hash === b.hash)) all.push(b); });
-  return all;
-}
-function saveBook(hash, title, pages) {
-  const raw = localStorage.getItem('atheneum_books');
-  const books = raw ? JSON.parse(raw) : [];
-  if (!books.find(b => b.hash === hash)) {
-    books.push({ hash, title, pages });
-    localStorage.setItem('atheneum_books', JSON.stringify(books));
+// ── API helpers ────────────────────────────────
+async function api(method, url, body) {
+  const opts = { method, credentials: 'same-origin', headers: {} };
+  if (body !== undefined) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
   }
-}
-function getHighlights(h) { return ls(h, 'highlights') || []; }
-function saveHighlights(h, a) { ss(h, 'highlights', a); }
-function getNotes(h) { return ls(h, 'notes') || []; }
-function saveNotes(h, a) { ss(h, 'notes', a); }
-function getCaptures(h) { return ls(h, 'captures') || []; }
-function saveCaptures(h, a) { ss(h, 'captures', a); }
-function getBookmark(h) { return ls(h, 'bookmark') || 1; }
-function saveBookmark(h, p) { ss(h, 'bookmark', p); }
-function getProgress(h) { return ls(h, 'progress') || 1; }
-function saveProgress(h, p) { if (p > getProgress(h)) ss(h, 'progress', p); }
-
-function simpleHash(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
-  return Math.abs(h).toString(36);
+  const r = await fetch(url, opts);
+  if (r.status === 401) { location.href = '/'; throw new Error('unauth'); }
+  if (!r.ok) throw new Error('api ' + r.status);
+  return r.json();
 }
 
 // ── Toast ──────────────────────────────────────
@@ -719,6 +704,19 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('visible'), 2200);
 }
 
+// ── Init ───────────────────────────────────────
+async function init() {
+  try {
+    me = await api('GET', '/api/me');
+    document.getElementById('user-name').textContent = me.display_name || me.email || 'Reader';
+    library = await api('GET', '/api/documents');
+    if (library.length > 0) {
+      document.getElementById('library-hint').style.display = 'block';
+    }
+  } catch (e) { /* will redirect */ }
+}
+init();
+
 // ── File loading ───────────────────────────────
 const dropZone = document.getElementById('drop-zone');
 const pdfContainer = document.getElementById('pdf-container');
@@ -726,6 +724,7 @@ const fileInput = document.getElementById('file-input');
 
 document.getElementById('browse-btn').addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', e => { if (e.target.files[0]) loadFile(e.target.files[0]); });
+document.getElementById('open-library-btn').addEventListener('click', openSidebar);
 
 dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
@@ -735,35 +734,53 @@ dropZone.addEventListener('drop', e => {
   if (f && f.type === 'application/pdf') loadFile(f);
 });
 
+function simpleHash(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+  return Math.abs(h).toString(36);
+}
+
 function loadFile(file) {
   const hash = simpleHash(file.name + '_' + file.size);
-  currentDocHash = hash;
-  currentDocTitle = file.name.replace(/\.pdf$/i, '');
   const reader = new FileReader();
-  reader.onload = e => initPDF(e.target.result, hash);
+  reader.onload = e => initPDF(e.target.result, hash, file.name);
   reader.readAsArrayBuffer(file);
 }
 
-function initPDF(data, hash) {
+async function initPDF(data, hash, filename) {
+  pageBlobs[hash] = data.slice(0); // cache
+  currentDocHash = hash;
+  currentDocTitle = (filename || 'Untitled').replace(/\.pdf$/i, '');
+  currentDocFile = data;
   dropZone.classList.add('hidden');
   pdfContainer.classList.add('visible');
   document.getElementById('pages-wrapper').innerHTML = '';
-  pdfjsLib.getDocument({ data }).promise.then(doc => {
-    pdfDoc = doc;
-    totalPages = doc.numPages;
-    saveBook(hash, currentDocTitle, totalPages);
-    renderAllPages(doc, hash);
-  }).catch(() => {
+  try {
+    const doc = await pdfjsLib.getDocument({ data: data.slice(0) }).promise;
+    pdfDoc = doc; totalPages = doc.numPages;
+    annotations = await api('GET', '/api/annotations/' + encodeURIComponent(hash));
+    const lastPage = bookmarkPage();
+    await api('POST', '/api/documents', {
+      content_hash: hash, filename: currentDocTitle,
+      last_page: lastPage, highest_page: lastPage, total_pages: totalPages,
+    });
+    library = await api('GET', '/api/documents');
+    await renderAllPages(doc, hash, lastPage);
+  } catch (e) {
+    console.error(e);
     toast('Could not load PDF');
-    dropZone.classList.remove('hidden');
-    pdfContainer.classList.remove('visible');
-  });
+    dropZone.classList.remove('hidden'); pdfContainer.classList.remove('visible');
+  }
+}
+
+function bookmarkPage() {
+  const bms = annotations.filter(a => a.type === 'bookmark').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  return bms[0]?.page_number || 1;
 }
 
 // ── Rendering ──────────────────────────────────
-async function renderAllPages(doc, hash) {
+async function renderAllPages(doc, hash, scrollToPage) {
   const wrapper = document.getElementById('pages-wrapper');
-  const scrollToPage = getBookmark(hash);
 
   for (let i = 1; i <= doc.numPages; i++) {
     const page = await doc.getPage(i);
@@ -797,18 +814,10 @@ async function renderAllPages(doc, hash) {
     await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
 
     try {
-      const textContent = await page.getTextContent();
-      await pdfjsLib.renderTextLayer({
-        textContentSource: textContent,
-        container: tl,
-        viewport: vp,
-        textDivs: [],
-      }).promise;
-    } catch (err) {
-      console.warn('Text layer render failed for page', i, err);
-    }
+      const tc = await page.getTextContent();
+      await pdfjsLib.renderTextLayer({ textContentSource: tc, container: tl, viewport: vp, textDivs: [] }).promise;
+    } catch (err) { /* ignore */ }
 
-    // Events
     pw.addEventListener('click', e => {
       if (currentMode === 'note') {
         if (e.target.closest('.note-card') || e.target.closest('.note-collapsed')) return;
@@ -817,239 +826,43 @@ async function renderAllPages(doc, hash) {
         setMode(null);
       }
       if (currentMode === 'bookmark') {
-        saveBookmark(hash, i);
-        document.querySelectorAll('.bookmark-indicator').forEach(b => b.remove());
-        addBookmarkIndicator(pw);
-        toast('Page ' + i + ' bookmarked');
-        setMode(null);
+        bookmarkCurrent(i, pw); setMode(null);
       }
     });
 
-    restoreHighlights(al, hash, i);
-    restoreNotes(al, hash, i);
-    if (getBookmark(hash) === i) addBookmarkIndicator(pw);
+    restoreHighlights(al, i);
+    restoreNotes(al, i);
+    if (annotations.some(a => a.type === 'bookmark' && a.page_number === i) && i === bookmarkPage()) addBookmarkIndicator(pw);
   }
 
   if (scrollToPage > 1) {
     setTimeout(() => {
       const t = wrapper.querySelector('[data-page="' + scrollToPage + '"]');
-      if (t) t.scrollIntoView({ behavior: 'smooth' });
-    }, 300);
+      if (t) t.scrollIntoView({ behavior: 'instant' });
+    }, 100);
   }
 
-  pdfContainer.addEventListener('scroll', () => {
-    const pages = wrapper.querySelectorAll('.page-wrapper');
-    const mid = pdfContainer.getBoundingClientRect().top + pdfContainer.clientHeight / 2;
-    let cur = 1;
-    pages.forEach(pw => {
-      const r = pw.getBoundingClientRect();
-      if ((r.top + r.bottom) / 2 < mid) cur = parseInt(pw.dataset.page, 10);
-    });
-    saveProgress(hash, cur);
-  }, { passive: true });
+  pdfContainer.removeEventListener('scroll', onScroll);
+  pdfContainer.addEventListener('scroll', onScroll, { passive: true });
 
   renderSidebar();
 }
 
-function getScale() {
-  return Math.min(window.innerWidth - 80, 900) / 612;
-}
-
-function addBookmarkIndicator(pw) {
-  const ind = document.createElement('div');
-  ind.className = 'bookmark-indicator';
-  pw.appendChild(ind);
-}
-
-// ── Text selection ─────────────────────────────
-document.addEventListener('mouseup', e => {
-  if (e.target.closest('#toolbar') || e.target.closest('#sidebar') ||
-      e.target.closest('#colour-picker') || e.target.closest('#dict-card') ||
-      e.target.closest('.note-card') || e.target.closest('#export-modal')) return;
-  const sel = window.getSelection();
-  if (!sel || sel.isCollapsed) return;
-  const text = sel.toString().trim();
-  if (!text) return;
-  pendingSelection = text;
-  try { pendingRange = sel.getRangeAt(0).cloneRange(); } catch(e) { return; }
-
-  if (currentMode === 'highlight') showColourPicker(e.clientX, e.clientY);
-  else if (currentMode === 'capture') { captureText(text); sel.removeAllRanges(); }
-  else if (currentMode === 'dict') { openDictionary(text, e.clientX, e.clientY); sel.removeAllRanges(); }
-});
-
-// ── Highlights ─────────────────────────────────
-function showColourPicker(x, y) {
-  const p = document.getElementById('colour-picker');
-  p.style.left = Math.min(x, window.innerWidth - 230) + 'px';
-  p.style.top = Math.max(y - 52, 8) + 'px';
-  p.classList.add('visible');
-}
-function hideColourPicker() { document.getElementById('colour-picker').classList.remove('visible'); }
-
-document.querySelectorAll('.swatch').forEach(sw => {
-  sw.addEventListener('click', () => {
-    applyHighlight(sw.dataset.colour);
-    hideColourPicker();
-    setMode(null);
-  });
-});
-document.addEventListener('mousedown', e => { if (!e.target.closest('#colour-picker')) hideColourPicker(); });
-
-function applyHighlight(colour) {
-  if (!pendingRange || !currentDocHash) return;
-  let container = pendingRange.startContainer;
-  while (container && !container.classList?.contains('page-wrapper')) {
-    container = container.parentElement;
+let progressTimer = null;
+function onScroll() {
+  const cur = getVisiblePage();
+  if (!progressTimer) {
+    progressTimer = setTimeout(() => {
+      progressTimer = null;
+      api('POST', '/api/documents', {
+        content_hash: currentDocHash, filename: currentDocTitle,
+        last_page: cur, highest_page: cur, total_pages: totalPages,
+      }).then(() => { /* silent */ }).catch(() => {});
+    }, 800);
   }
-  if (!container) return;
-  const pageNum = parseInt(container.dataset.page, 10);
-  const al = container.querySelector('.annotation-layer');
-  const rects = Array.from(pendingRange.getClientRects());
-  const pr = container.getBoundingClientRect();
-  const hlRects = [];
-  rects.forEach(r => {
-    if (r.width < 2) return;
-    const hl = { x: (r.left - pr.left) / pr.width, y: (r.top - pr.top) / pr.height, w: r.width / pr.width, h: r.height / pr.height, colour };
-    hlRects.push(hl);
-    renderHLRect(al, hl, pr.width, pr.height);
-  });
-  const highlights = getHighlights(currentDocHash);
-  highlights.push({ page: pageNum, rects: hlRects, text: pendingSelection, colour });
-  saveHighlights(currentDocHash, highlights);
-  window.getSelection()?.removeAllRanges();
-  pendingRange = null; pendingSelection = null;
 }
 
-function renderHLRect(al, hl, w, h) {
-  const el = document.createElement('div');
-  el.className = 'highlight-span';
-  el.style.left = (hl.x * w) + 'px'; el.style.top = (hl.y * h) + 'px';
-  el.style.width = (hl.w * w) + 'px'; el.style.height = (hl.h * h) + 'px';
-  el.style.background = hl.colour;
-  al.appendChild(el);
-}
-
-function restoreHighlights(al, hash, pageNum) {
-  const pw = al.parentElement;
-  const w = pw.offsetWidth; const h = pw.offsetHeight;
-  getHighlights(hash).filter(hl => hl.page === pageNum).forEach(hl => {
-    hl.rects.forEach(r => renderHLRect(al, r, w, h));
-  });
-}
-
-// ── Notes ──────────────────────────────────────
-let dragTarget = null, dragOffX = 0, dragOffY = 0;
-
-function createNote(al, hash, page, x, y, text) {
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
-  const nd = { id, page, x, y, text, collapsed: false };
-  const notes = getNotes(hash); notes.push(nd); saveNotes(hash, notes);
-  renderNote(al, hash, nd);
-}
-
-function renderNote(al, hash, nd) {
-  const pw = al.parentElement;
-  const w = pw.offsetWidth; const h = pw.offsetHeight;
-
-  if (nd.collapsed) { renderCollapsed(al, hash, nd, w, h); return; }
-
-  const card = document.createElement('div');
-  card.className = 'note-card ' + noteTheme;
-  card.dataset.noteId = nd.id;
-  card.style.left = (nd.x * w) + 'px';
-  card.style.top = (nd.y * h) + 'px';
-
-  const hdr = document.createElement('div');
-  hdr.className = 'note-header';
-  const dot = document.createElement('div');
-  dot.className = 'note-header-dot';
-  const colBtn = document.createElement('button');
-  colBtn.className = 'note-collapse-btn';
-  colBtn.title = 'Collapse';
-  colBtn.innerHTML = '<svg width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,6 5,2 9,6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  hdr.appendChild(dot); hdr.appendChild(colBtn);
-
-  const ta = document.createElement('textarea');
-  ta.className = 'note-textarea';
-  ta.placeholder = 'Write a note\u2026';
-  ta.value = nd.text;
-
-  card.appendChild(hdr); card.appendChild(ta);
-  al.appendChild(card);
-
-  hdr.addEventListener('mousedown', e => {
-    e.preventDefault();
-    const r = card.getBoundingClientRect();
-    dragOffX = e.clientX - r.left; dragOffY = e.clientY - r.top;
-    dragTarget = { card, hash, nd, w, h };
-  });
-
-  ta.addEventListener('input', () => { nd.text = ta.value; updateNote(hash, nd); });
-
-  colBtn.addEventListener('click', () => {
-    nd.collapsed = true; updateNote(hash, nd);
-    card.remove(); renderCollapsed(al, hash, nd, w, h);
-  });
-}
-
-function renderCollapsed(al, hash, nd, w, h) {
-  const el = document.createElement('div');
-  el.className = 'note-collapsed';
-  el.dataset.noteId = nd.id;
-  el.style.left = (nd.x * w) + 'px';
-  el.style.top = (nd.y * h) + 'px';
-  el.title = nd.text || 'Note';
-  const dark = noteTheme === 'chalk-dark';
-  el.innerHTML = '<svg viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" width="22" height="22">'
-    + '<path d="M3 3 H17 V15 H11 L3 20 V3 Z" fill="' + (dark ? '#2C2A27' : '#FDFAF3') + '" stroke="' + (dark ? '#E8E4DC' : '#1C1C1C') + '" stroke-width="1.3" stroke-linejoin="round"/>'
-    + '<path d="M11 15 L11 20 L17 15 Z" fill="' + (dark ? '#3a3733' : '#ede9df') + '" stroke="' + (dark ? '#E8E4DC' : '#1C1C1C') + '" stroke-width="1.1"/>'
-    + '</svg>';
-  el.addEventListener('click', () => {
-    nd.collapsed = false; updateNote(hash, nd); el.remove(); renderNote(al, hash, nd);
-  });
-  al.appendChild(el);
-}
-
-document.addEventListener('mousemove', e => {
-  if (!dragTarget) return;
-  const { card, hash, nd, w, h } = dragTarget;
-  const pw = card.closest('.page-wrapper');
-  if (!pw) return;
-  const pr = pw.getBoundingClientRect();
-  const nl = e.clientX - dragOffX - pr.left;
-  const nt = e.clientY - dragOffY - pr.top;
-  card.style.left = nl + 'px'; card.style.top = nt + 'px';
-  nd.x = nl / w; nd.y = nt / h;
-});
-document.addEventListener('mouseup', () => {
-  if (dragTarget) { updateNote(dragTarget.hash, dragTarget.nd); dragTarget = null; }
-});
-
-function updateNote(hash, nd) {
-  const notes = getNotes(hash);
-  const i = notes.findIndex(n => n.id === nd.id);
-  if (i !== -1) { notes[i] = nd; saveNotes(hash, notes); }
-}
-
-function restoreNotes(al, hash, page) {
-  const pw = al.parentElement;
-  const w = pw.offsetWidth; const h = pw.offsetHeight;
-  getNotes(hash).filter(n => n.page === page).forEach(n => {
-    if (n.collapsed) renderCollapsed(al, hash, n, w, h);
-    else renderNote(al, hash, n);
-  });
-}
-
-// ── Captures ───────────────────────────────────
-function captureText(text) {
-  if (!currentDocHash) return;
-  const page = getVisiblePage();
-  const caps = getCaptures(currentDocHash);
-  caps.push({ text, page, id: Date.now().toString(36) });
-  saveCaptures(currentDocHash, caps);
-  toast('Captured'); renderSidebar();
-}
+function getScale() { return Math.min(window.innerWidth - 80, 900) / 612; }
 
 function getVisiblePage() {
   const wrapper = document.getElementById('pages-wrapper');
@@ -1062,6 +875,228 @@ function getVisiblePage() {
   return cur;
 }
 
+function addBookmarkIndicator(pw) {
+  const ind = document.createElement('div'); ind.className = 'bookmark-indicator'; pw.appendChild(ind);
+}
+
+async function bookmarkCurrent(page, pw) {
+  // Remove old bookmark indicators visually; backend keeps history but bookmarkPage() picks newest
+  document.querySelectorAll('.bookmark-indicator').forEach(b => b.remove());
+  addBookmarkIndicator(pw);
+  try {
+    const saved = await api('POST', '/api/annotations', {
+      document_hash: currentDocHash, type: 'bookmark', page_number: page,
+    });
+    annotations.push(saved);
+    toast('Page ' + page + ' bookmarked');
+  } catch(e) { toast('Could not save bookmark'); }
+}
+
+// ── Text selection ─────────────────────────────
+document.addEventListener('mouseup', e => {
+  if (e.target.closest('#toolbar') || e.target.closest('#sidebar') ||
+      e.target.closest('#colour-picker') || e.target.closest('#dict-card') ||
+      e.target.closest('.note-card') || e.target.closest('#export-modal') ||
+      e.target.closest('#topbar')) return;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) return;
+  const text = sel.toString().trim();
+  if (!text) return;
+  pendingSelection = text;
+  try { pendingRange = sel.getRangeAt(0).cloneRange(); } catch(e) { return; }
+  pendingPageNum = pageOfRange(pendingRange);
+
+  if (currentMode === 'highlight') showColourPicker(e.clientX, e.clientY);
+  else if (currentMode === 'capture') { captureText(text, pendingPageNum); sel.removeAllRanges(); setMode(null); }
+  else if (currentMode === 'dict') { openDictionary(text, e.clientX, e.clientY); sel.removeAllRanges(); }
+});
+
+function pageOfRange(range) {
+  let n = range.startContainer;
+  while (n && (!n.classList || !n.classList.contains('page-wrapper'))) n = n.parentElement;
+  return n ? parseInt(n.dataset.page, 10) : getVisiblePage();
+}
+
+// ── Highlights ─────────────────────────────────
+function showColourPicker(x, y) {
+  const p = document.getElementById('colour-picker');
+  p.style.left = Math.min(x, window.innerWidth - 230) + 'px';
+  p.style.top = Math.max(y - 52, 48) + 'px';
+  p.classList.add('visible');
+}
+function hideColourPicker() { document.getElementById('colour-picker').classList.remove('visible'); }
+
+document.querySelectorAll('.swatch').forEach(sw => {
+  sw.addEventListener('click', () => {
+    applyHighlight(sw.dataset.colour); hideColourPicker(); setMode(null);
+  });
+});
+document.addEventListener('mousedown', e => { if (!e.target.closest('#colour-picker')) hideColourPicker(); });
+
+async function applyHighlight(colour) {
+  if (!pendingRange || !currentDocHash) return;
+  let container = pendingRange.startContainer;
+  while (container && (!container.classList || !container.classList.contains('page-wrapper'))) container = container.parentElement;
+  if (!container) return;
+  const pageNum = parseInt(container.dataset.page, 10);
+  const al = container.querySelector('.annotation-layer');
+  const rects = Array.from(pendingRange.getClientRects());
+  const pr = container.getBoundingClientRect();
+  const hlRects = [];
+  rects.forEach(r => {
+    if (r.width < 2) return;
+    const hl = { x: (r.left - pr.left) / pr.width, y: (r.top - pr.top) / pr.height, w: r.width / pr.width, h: r.height / pr.height };
+    hlRects.push(hl);
+    renderHLRect(al, hl, colour, pr.width, pr.height);
+  });
+  const payload = { rects: hlRects, text: pendingSelection };
+  try {
+    const saved = await api('POST', '/api/annotations', {
+      document_hash: currentDocHash, type: 'highlight', page_number: pageNum,
+      content: JSON.stringify(payload), color: colour,
+    });
+    annotations.push(saved);
+  } catch(e) { toast('Could not save highlight'); }
+  window.getSelection()?.removeAllRanges();
+  pendingRange = null; pendingSelection = null;
+}
+
+function renderHLRect(al, hl, colour, w, h) {
+  const el = document.createElement('div');
+  el.className = 'highlight-span';
+  el.style.left = (hl.x * w) + 'px'; el.style.top = (hl.y * h) + 'px';
+  el.style.width = (hl.w * w) + 'px'; el.style.height = (hl.h * h) + 'px';
+  el.style.background = colour;
+  al.appendChild(el);
+}
+
+function restoreHighlights(al, pageNum) {
+  const pw = al.parentElement;
+  const w = pw.offsetWidth, h = pw.offsetHeight;
+  annotations.filter(a => a.type === 'highlight' && a.page_number === pageNum).forEach(a => {
+    try {
+      const data = JSON.parse(a.content || '{}');
+      (data.rects || []).forEach(r => renderHLRect(al, r, a.color || '#F5E642', w, h));
+    } catch(e) {}
+  });
+}
+
+// ── Notes ──────────────────────────────────────
+let dragTarget = null, dragOffX = 0, dragOffY = 0;
+
+async function createNote(al, hash, page, x, y, text) {
+  try {
+    const saved = await api('POST', '/api/annotations', {
+      document_hash: hash, type: 'note', page_number: page,
+      x_position: x, y_position: y, content: text,
+    });
+    annotations.push(saved);
+    renderNote(al, saved);
+    renderSidebar();
+  } catch(e) { toast('Could not create note'); }
+}
+
+function renderNote(al, nd) {
+  const pw = al.parentElement;
+  const w = pw.offsetWidth, h = pw.offsetHeight;
+  if (nd._collapsed) { renderCollapsed(al, nd, w, h); return; }
+  const card = document.createElement('div');
+  card.className = 'note-card ' + noteTheme;
+  card.dataset.noteId = nd.id;
+  card.style.left = (nd.x_position * w) + 'px';
+  card.style.top = (nd.y_position * h) + 'px';
+
+  const hdr = document.createElement('div');
+  hdr.className = 'note-header';
+  const dot = document.createElement('div'); dot.className = 'note-header-dot';
+  const colBtn = document.createElement('button');
+  colBtn.className = 'note-collapse-btn';
+  colBtn.innerHTML = '<svg width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,6 5,2 9,6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  hdr.appendChild(dot); hdr.appendChild(colBtn);
+
+  const ta = document.createElement('textarea');
+  ta.className = 'note-textarea';
+  ta.placeholder = 'Write a note\u2026';
+  ta.value = nd.content || '';
+
+  card.appendChild(hdr); card.appendChild(ta);
+  al.appendChild(card);
+
+  hdr.addEventListener('mousedown', e => {
+    e.preventDefault();
+    const r = card.getBoundingClientRect();
+    dragOffX = e.clientX - r.left; dragOffY = e.clientY - r.top;
+    dragTarget = { card, nd, w, h };
+  });
+
+  let saveTimer;
+  ta.addEventListener('input', () => {
+    nd.content = ta.value;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      api('PATCH', '/api/annotations/' + nd.id, { content: nd.content }).catch(()=>{});
+    }, 500);
+  });
+
+  colBtn.addEventListener('click', () => {
+    nd._collapsed = true; card.remove(); renderCollapsed(al, nd, w, h);
+  });
+}
+
+function renderCollapsed(al, nd, w, h) {
+  const el = document.createElement('div');
+  el.className = 'note-collapsed';
+  el.dataset.noteId = nd.id;
+  el.style.left = (nd.x_position * w) + 'px';
+  el.style.top = (nd.y_position * h) + 'px';
+  el.title = nd.content || 'Note';
+  const dark = noteTheme === 'chalk-dark';
+  el.innerHTML = '<svg viewBox="0 0 22 22" fill="none" width="22" height="22">'
+    + '<path d="M3 3 H17 V15 H11 L3 20 V3 Z" fill="' + (dark ? '#2C2A27' : '#FDFAF3') + '" stroke="' + (dark ? '#E8E4DC' : '#1C1C1C') + '" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<path d="M11 15 L11 20 L17 15 Z" fill="' + (dark ? '#3a3733' : '#ede9df') + '" stroke="' + (dark ? '#E8E4DC' : '#1C1C1C') + '" stroke-width="1.1"/>'
+    + '</svg>';
+  el.addEventListener('click', () => {
+    nd._collapsed = false; el.remove(); renderNote(al, nd);
+  });
+  al.appendChild(el);
+}
+
+document.addEventListener('mousemove', e => {
+  if (!dragTarget) return;
+  const { card, nd, w, h } = dragTarget;
+  const pw = card.closest('.page-wrapper'); if (!pw) return;
+  const pr = pw.getBoundingClientRect();
+  const nl = e.clientX - dragOffX - pr.left;
+  const nt = e.clientY - dragOffY - pr.top;
+  card.style.left = nl + 'px'; card.style.top = nt + 'px';
+  nd.x_position = nl / w; nd.y_position = nt / h;
+});
+document.addEventListener('mouseup', () => {
+  if (dragTarget) {
+    const { nd } = dragTarget;
+    api('PATCH', '/api/annotations/' + nd.id, { x_position: nd.x_position, y_position: nd.y_position }).catch(()=>{});
+    dragTarget = null;
+  }
+});
+
+function restoreNotes(al, page) {
+  annotations.filter(a => a.type === 'note' && a.page_number === page).forEach(n => renderNote(al, n));
+}
+
+// ── Captures ───────────────────────────────────
+async function captureText(text, page) {
+  if (!currentDocHash) return;
+  try {
+    const saved = await api('POST', '/api/annotations', {
+      document_hash: currentDocHash, type: 'capture', page_number: page || getVisiblePage(), content: text,
+    });
+    annotations.push(saved);
+    toast('Captured');
+    library = await api('GET', '/api/documents');
+    renderSidebar();
+  } catch(e) { toast('Could not save capture'); }
+}
+
 // ── Dictionary ─────────────────────────────────
 function openDictionary(text, x, y) {
   const card = document.getElementById('dict-card');
@@ -1072,8 +1107,7 @@ function openDictionary(text, x, y) {
   card.style.left = Math.min(x + 10, window.innerWidth - 270) + 'px';
   card.style.top = Math.min(y + 10, window.innerHeight - 210) + 'px';
   card.classList.add('visible');
-  loading.style.display = 'block';
-  content.style.display = 'none';
+  loading.style.display = 'block'; content.style.display = 'none';
 
   fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word))
     .then(r => r.json())
@@ -1085,28 +1119,25 @@ function openDictionary(text, x, y) {
       const pos = meaning?.partOfSpeech || '';
       document.getElementById('dict-word').textContent = entry.word;
       document.getElementById('dict-def').innerHTML = (pos ? '<em>' + pos + '</em> ' : '') + esc(def);
-      document.getElementById('dict-context').textContent = 'In this context: ' + contextNote(word, pos);
-      loading.style.display = 'none';
-      content.style.display = 'block';
+      document.getElementById('dict-context').textContent = 'In this context: ' + contextNote(pos);
+      loading.style.display = 'none'; content.style.display = 'block';
     })
     .catch(() => {
       document.getElementById('dict-word').textContent = word;
       document.getElementById('dict-def').textContent = 'Definition not found.';
       document.getElementById('dict-context').textContent = 'Try selecting a single word.';
-      loading.style.display = 'none';
-      content.style.display = 'block';
+      loading.style.display = 'none'; content.style.display = 'block';
     });
 }
 
-function contextNote(word, pos) {
-  const notes = {
+function contextNote(pos) {
+  return ({
     noun: 'refers to a specific concept within the passage',
     verb: 'describes an action relevant to the surrounding argument',
     adjective: 'qualifies a nearby noun, shaping how it should be read',
     adverb: 'modifies the degree or manner of the adjacent verb',
     preposition: 'establishes a spatial or logical relationship in this sentence',
-  };
-  return notes[pos] || 'carries particular weight within the author\'s argument';
+  })[pos] || 'carries particular weight within the author\'s argument';
 }
 
 document.getElementById('dict-close').addEventListener('click', () => {
@@ -1138,7 +1169,8 @@ function setMode(mode) {
   document.querySelectorAll('.tool-btn[data-mode]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.mode === mode);
   });
-  document.body.className = mode ? 'mode-' + mode : '';
+  document.body.classList.remove('mode-highlight','mode-note','mode-capture','mode-dict','mode-bookmark');
+  if (mode) document.body.classList.add('mode-' + mode);
   if (mode !== 'highlight') hideColourPicker();
   if (mode !== 'dict') document.getElementById('dict-card').classList.remove('visible');
 }
@@ -1151,7 +1183,11 @@ document.getElementById('shelf-btn').addEventListener('click', openSidebar);
 document.getElementById('sidebar-close').addEventListener('click', closeSidebar);
 sidebarOverlay.addEventListener('click', closeSidebar);
 
-function openSidebar() { renderSidebar(); sidebar.classList.add('visible'); sidebarOverlay.classList.add('visible'); }
+async function openSidebar() {
+  try { library = await api('GET', '/api/documents'); } catch(e) {}
+  renderSidebar();
+  sidebar.classList.add('visible'); sidebarOverlay.classList.add('visible');
+}
 function closeSidebar() { sidebar.classList.remove('visible'); sidebarOverlay.classList.remove('visible'); }
 
 document.getElementById('settings-btn').addEventListener('click', () => {
@@ -1163,47 +1199,57 @@ document.querySelectorAll('.theme-opt').forEach(opt => {
     document.querySelectorAll('.theme-opt').forEach(o => o.classList.remove('selected'));
     opt.classList.add('selected');
     noteTheme = opt.dataset.theme;
-    document.querySelectorAll('.note-card').forEach(card => {
-      card.className = 'note-card ' + noteTheme;
-    });
+    document.querySelectorAll('.note-card').forEach(card => { card.className = 'note-card ' + noteTheme; });
   });
 });
 
 function renderSidebar() {
   const body = document.getElementById('sidebar-body');
   body.innerHTML = '';
-  getBooks().forEach(book => renderSpine(body, book));
+  if (!library || library.length === 0) {
+    body.innerHTML = '<div class="empty-state">Your library is empty.<br><br>Drop a PDF anywhere to add your first book.</div>';
+    return;
+  }
+  library.forEach(book => renderSpine(body, book));
+}
+
+function spineCaptures(book) {
+  if (book.content_hash === currentDocHash) {
+    return annotations.filter(a => a.type === 'capture');
+  }
+  return null; // need to fetch on demand for export
 }
 
 function renderSpine(container, book) {
   const spine = document.createElement('div');
-  spine.className = 'book-spine' + (book.hash === currentDocHash ? ' active-book' : '');
+  spine.className = 'book-spine' + (book.content_hash === currentDocHash ? ' active-book' : '');
 
-  const notes = getNotes(book.hash);
-  const caps = getCaptures(book.hash);
-  const prog = getProgress(book.hash);
-  const pct = book.pages ? Math.round((prog / book.pages) * 100) : 0;
+  const noteCount = parseInt(book.note_count, 10) || 0;
+  const capCount = parseInt(book.capture_count, 10) || 0;
+  const total = book.total_pages || 1;
+  const pct = Math.min(100, Math.round((book.highest_page / total) * 100));
 
   const badges = [
-    notes.length > 0 ? `<span class="book-badge">${notes.length} note${notes.length !== 1 ? 's' : ''}</span>` : '',
-    caps.length > 0 ? `<span class="book-badge">${caps.length} capture${caps.length !== 1 ? 's' : ''}</span>` : '',
+    noteCount > 0 ? `<span class="book-badge">${noteCount} note${noteCount !== 1 ? 's' : ''}</span>` : '',
+    capCount > 0 ? `<span class="book-badge">${capCount} capture${capCount !== 1 ? 's' : ''}</span>` : '',
   ].join('');
 
   spine.innerHTML = `
-    <div class="book-title">${esc(book.title)}</div>
+    <div class="book-title">${esc(book.filename || 'Untitled')}</div>
     <div class="book-meta">${badges}</div>
     <div class="book-progress"><div class="book-progress-fill" style="width:${pct}%"></div></div>`;
 
-  // Captures
-  if (caps.length > 0) {
+  const caps = spineCaptures(book);
+  if (caps && caps.length > 0) {
     const sec = document.createElement('div');
     sec.className = 'captures-section';
     sec.innerHTML = '<div class="captures-heading">Captures</div>';
     caps.slice(0, 3).forEach(cap => {
       const cc = document.createElement('div');
       cc.className = 'capture-card';
-      const preview = cap.text.length > 160 ? cap.text.slice(0, 160) + '\u2026' : cap.text;
-      cc.innerHTML = `<div class="capture-quote">${esc(preview)}</div><div class="capture-page">p.\u00a0${cap.page}</div>`;
+      const t = cap.content || '';
+      const preview = t.length > 160 ? t.slice(0, 160) + '\u2026' : t;
+      cc.innerHTML = `<div class="capture-quote">${esc(preview)}</div><div class="capture-page">p.\u00a0${cap.page_number}</div>`;
       sec.appendChild(cc);
     });
     if (caps.length > 3) {
@@ -1218,16 +1264,15 @@ function renderSpine(container, book) {
   const actions = document.createElement('div');
   actions.className = 'book-actions';
   const expBtn = document.createElement('button');
-  expBtn.className = 'book-export-btn';
-  expBtn.textContent = 'Export';
+  expBtn.className = 'book-export-btn'; expBtn.textContent = 'Export';
   expBtn.addEventListener('click', e => { e.stopPropagation(); openExport(book); });
   actions.appendChild(expBtn);
   spine.appendChild(actions);
 
   spine.addEventListener('click', e => {
     if (e.target.closest('.book-export-btn') || e.target.closest('.captures-section')) return;
-    if (book.hash === currentDocHash) closeSidebar();
-    else if (book.hash.startsWith('sample_')) toast('Sample book \u2014 load a real PDF to annotate it');
+    if (book.content_hash === currentDocHash) closeSidebar();
+    else toast('To open: drop the original PDF again');
   });
 
   container.appendChild(spine);
@@ -1240,12 +1285,18 @@ let exportText = '';
 document.getElementById('export-overlay').addEventListener('click', () => exportModal.classList.remove('visible'));
 document.getElementById('export-close').addEventListener('click', () => exportModal.classList.remove('visible'));
 
-function openExport(book) {
-  const caps = getCaptures(book.hash);
-  const notes = getNotes(book.hash);
-  document.getElementById('export-title').textContent = book.title;
+async function openExport(book) {
+  document.getElementById('export-title').textContent = book.filename || 'Untitled';
+  let allAnnots;
+  if (book.content_hash === currentDocHash) allAnnots = annotations;
+  else {
+    try { allAnnots = await api('GET', '/api/annotations/' + encodeURIComponent(book.content_hash)); }
+    catch(e) { allAnnots = []; }
+  }
+  const caps = allAnnots.filter(a => a.type === 'capture');
+  const notes = allAnnots.filter(a => a.type === 'note' && a.content);
 
-  let html = '', plain = book.title + '\n' + '─'.repeat(Math.min(book.title.length, 40)) + '\n\n';
+  let html = '', plain = (book.filename || 'Untitled') + '\n' + '─'.repeat(Math.min((book.filename||'Untitled').length, 40)) + '\n\n';
 
   if (caps.length === 0 && notes.length === 0) {
     html = '<p style="color:rgba(245,240,232,0.38);font-size:13px;font-style:italic;">No annotations yet for this book.</p>';
@@ -1253,17 +1304,16 @@ function openExport(book) {
   }
 
   caps.forEach(cap => {
-    html += `<div class="export-capture-block"><div class="export-quote">${esc(cap.text)}</div><div class="export-page-ref">p. ${cap.page}</div></div>`;
-    plain += `\u201c${cap.text}\u201d\n\u00a0\u00a0\u2014 p. ${cap.page}\n\n`;
+    html += `<div class="export-capture-block"><div class="export-quote">${esc(cap.content)}</div><div class="export-page-ref">p. ${cap.page_number}</div></div>`;
+    plain += `\u201c${cap.content}\u201d\n\u00a0\u00a0\u2014 p. ${cap.page_number}\n\n`;
   });
 
-  const textNotes = notes.filter(n => n.text);
-  if (textNotes.length > 0) {
+  if (notes.length > 0) {
     html += '<div style="margin:20px 0 14px;padding-top:16px;border-top:1px solid rgba(245,240,232,0.08);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(245,240,232,0.28)">Margin Notes</div>';
     plain += '\nMargin Notes\n' + '─'.repeat(14) + '\n';
-    textNotes.forEach(n => {
-      html += `<div style="margin-bottom:12px;font-style:italic;color:rgba(245,240,232,0.52);font-size:13px;line-height:1.55;">\u2014 ${esc(n.text)} <span style="font-size:10px;color:rgba(245,240,232,0.28)">(p. ${n.page})</span></div>`;
-      plain += `  \u2014 ${n.text} (p. ${n.page})\n`;
+    notes.forEach(n => {
+      html += `<div style="margin-bottom:12px;font-style:italic;color:rgba(245,240,232,0.52);font-size:13px;line-height:1.55;">\u2014 ${esc(n.content)} <span style="font-size:10px;color:rgba(245,240,232,0.28)">(p. ${n.page_number})</span></div>`;
+      plain += `  \u2014 ${n.content} (p. ${n.page_number})\n`;
     });
   }
 
@@ -1275,7 +1325,7 @@ function openExport(book) {
 document.getElementById('copy-substack-btn').addEventListener('click', () => {
   navigator.clipboard.writeText(exportText)
     .then(() => toast('Copied to clipboard'))
-    .catch(() => toast('Copy failed \u2014 try again'));
+    .catch(() => toast('Copy failed'));
 });
 document.getElementById('export-image-btn').addEventListener('click', () => toast('Image export coming soon'));
 
@@ -1289,38 +1339,9 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// ── Utils ──────────────────────────────────────
 function esc(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-
-// ── Sample seed ────────────────────────────────
-function seedSamples() {
-  const seed = {
-    sample_meditations: [
-      { text: 'You have power over your mind \u2014 not outside events. Realize this, and you will find strength.', page: 12 },
-      { text: 'The impediment to action advances action. What stands in the way becomes the way.', page: 47 },
-      { text: 'Waste no more time arguing about what a good man should be. Be one.', page: 93 },
-    ],
-    sample_remains: [
-      { text: 'It is not our experience that makes our lives, but the spirit with which we confront that experience.', page: 33 },
-      { text: 'There was surely nothing to indicate at the time that such evidently small incidents would render whole dreams forever irredeemable.', page: 180 },
-    ],
-    sample_pascal: [
-      { text: 'The heart has its reasons of which reason knows nothing.', page: 64 },
-    ],
-  };
-  Object.entries(seed).forEach(([hash, items]) => {
-    if (getCaptures(hash).length === 0) {
-      saveCaptures(hash, items.map((item, i) => ({ ...item, id: hash + '_c' + i })));
-    }
-    if (getProgress(hash) <= 1) {
-      const prog = { sample_meditations: 89, sample_remains: 141, sample_pascal: 220 };
-      saveProgress(hash, prog[hash] || 1);
-    }
-  });
-}
-seedSamples();
 
 })();
 </script>
