@@ -1,0 +1,165 @@
+You are building a full-stack web application called Atheneum. 
+It is a PDF annotation tool with Google authentication and a 
+PostgreSQL database for storing user data across devices.
+
+TECH STACK:
+- Backend: Node.js with Express
+- Authentication: Passport.js with Google OAuth 2.0 strategy
+- Database: PostgreSQL using the DATABASE_URL environment variable 
+  already provisioned by Replit. Use the 'pg' npm package directly, 
+  no ORM.
+- Sessions: express-session with connect-pg-simple to store sessions 
+  in PostgreSQL
+- Frontend: Vanilla HTML, CSS, JavaScript served as static files from 
+  an /public folder
+- PDF rendering: PDF.js from CDN
+- Fonts: Caveat and Inter from Google Fonts
+
+DATABASE SCHEMA:
+Create these tables on server start if they don't exist.
+
+users table:
+- id (serial primary key)
+- google_id (varchar, unique)
+- email (varchar)
+- display_name (varchar)
+- created_at (timestamp, default now)
+
+documents table:
+- id (serial primary key)
+- user_id (integer, references users)
+- content_hash (varchar)
+- filename (varchar)
+- last_page (integer, default 1)
+- highest_page (integer, default 1)
+- created_at (timestamp, default now)
+
+annotations table:
+- id (serial primary key)
+- user_id (integer, references users)
+- document_hash (varchar)
+- type (varchar) — values: 'note', 'highlight', 'capture', 'bookmark'
+- page_number (integer)
+- x_position (float, nullable)
+- y_position (float, nullable)
+- content (text, nullable)
+- color (varchar, nullable)
+- created_at (timestamp, default now)
+
+AUTH ROUTES:
+GET /auth/google — initiates Google OAuth flow
+GET /auth/google/callback — handles callback, creates or finds user 
+  in database, sets session, redirects to /app
+GET /auth/logout — destroys session, redirects to /
+GET /api/me — returns current logged-in user as JSON, or 401 if not 
+  logged in
+
+API ROUTES (all require authentication, return 401 if not logged in):
+GET /api/documents — returns all documents for current user
+POST /api/documents — creates or updates a document record by 
+  content_hash
+GET /api/annotations/:hash — returns all annotations for a document 
+  hash for current user
+POST /api/annotations — saves a new annotation
+DELETE /api/annotations/:id — deletes an annotation by id
+
+PAGES:
+The app has two HTML pages served from /public.
+
+index.html — the landing page. Shown to logged-out users only. 
+  Redirect logged-in users straight to /app. 
+  Dark background #1C1C1C. Centered layout. 
+  The Atheneum name in a serif font, large and quiet. 
+  A one-line description: "Your private reading life, wherever 
+  your PDFs are." 
+  A single sign-in button: "Continue with Google" — minimal, 
+  not a standard Google button style, just clean text with a 
+  subtle border in the Atheneum palette.
+
+app.html — the main application. Shown only to logged-in users. 
+  Redirect logged-out users to /. 
+  This page contains the full Atheneum PDF reader interface 
+  as described below.
+
+MAIN APPLICATION INTERFACE (app.html):
+
+The screen has a dark reading table background #2C2A27. 
+A PDF canvas takes the full viewport. The Atheneum overlay 
+sits on top and never displaces the PDF.
+
+Top bar: minimal, 40px tall, #1C1C1C background. Left side shows 
+"Atheneum" in small Inter text. Right side shows the user's 
+display_name and a quiet "Sign out" link.
+
+Floating icon: bottom-right, 48px circle, #1C1C1C, with a 
+wax-seal SVG. Clicking toggles the vertical toolbar.
+
+Vertical toolbar: 56px wide, slides in from right edge. 
+Five icons stacked with even spacing. Tooltip labels on hover. 
+Icons in order: Highlight, Note, Capture, Bookmark, Dictionary. 
+Shelf icon at the bottom opens the sidebar.
+
+SIDEBAR: 300px wide, slides in from right, overlays PDF with 
+20% black dim behind it. Background #F5F0E8. Shows "Your Library" 
+heading and list of user's documents fetched from GET /api/documents. 
+Each document shows as a book spine with progress bar, note count, 
+capture count. Clicking opens that document to its last page. 
+Settings icon in sidebar header opens note customisation panel 
+with three presets: Ink on Cream, Chalk on Dark, Pencil on White.
+
+ANNOTATION BEHAVIOUR:
+
+On PDF load, fetch existing annotations from 
+GET /api/annotations/:hash and render them onto the canvas. 
+All new annotations are saved immediately via POST /api/annotations.
+
+Highlights: text selection triggers colour picker with 5 swatches. 
+Colours: #F5E642, #A8D8A8, #F4B8C1, #B8D4F4, #D4D0CB. 
+Saved with type 'highlight', page number, and colour.
+
+Notes: click on PDF canvas creates an anchored note card at that 
+coordinate using Caveat font. Card background #FDFAF3. 
+Collapses to folded-corner indicator. 
+Saved with type 'note', page number, x and y position, content.
+
+Quote Capture: selected text plus Capture icon saves with 
+type 'capture' and appears in sidebar Captures section for that book.
+
+Bookmark: saves current page with type 'bookmark'. 
+On document load, open to the most recent bookmark page.
+
+Dictionary: selected word fetches from 
+https://api.dictionaryapi.dev/api/v2/entries/en/[word] 
+and shows inline card with definition and a contextual 
+placeholder line in Caveat font.
+
+Reading Progress: track highest page reached, update via 
+POST /api/documents. Show as progress bar on shelf spine.
+
+SUBSTACK EXPORT: Export button per document in sidebar. 
+Generates modal with book title, captures in pull-quote style, 
+notes in italic below each. Copy to clipboard button. 
+Modal background #1C1C1C, text #F5F0E8.
+
+PDF LOADING: Drop zone on first load if no document is active. 
+On drop, compute a content hash from filename plus file size, 
+load via PDF.js, register document via POST /api/documents.
+
+VISUAL RULES — NON NEGOTIABLE:
+No Bootstrap, no Material Design, no default browser UI.
+Colour palette: #1C1C1C, #F5F0E8, #EADDCA, #2C2A27.
+All transitions 180ms ease. Nothing bouncy.
+Fonts: Caveat for notes and handwritten elements, 
+Inter for all UI.
+The product should feel designed by someone who reads seriously.
+
+ENVIRONMENT VARIABLES (already set in Replit Secrets):
+GOOGLE_CLIENT_ID
+GOOGLE_CLIENT_SECRET  
+SESSION_SECRET
+DATABASE_URL (auto-provisioned by Replit)
+
+Build this as a complete working application. 
+Start with the server, database setup, and auth flow first. 
+Then build the frontend. Make sure the app works end to end 
+before considering it done.
