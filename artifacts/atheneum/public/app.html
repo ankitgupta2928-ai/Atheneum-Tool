@@ -152,7 +152,7 @@ html, body {
   pointer-events: none;
   mix-blend-mode: multiply;
   border-radius: 2px;
-  opacity: 0.7;
+  opacity: 0.42;
 }
 
 .note-card {
@@ -242,8 +242,27 @@ html, body {
   width: 20px; height: 20px; border-radius: 50%;
   cursor: pointer; border: 1.5px solid rgba(28,28,28,0.1);
   transition: transform var(--transition), border-color var(--transition);
+  position: relative;
 }
 .swatch:hover { transform: scale(1.2); border-color: rgba(28,28,28,0.4); }
+.swatch.add-swatch {
+  background: transparent !important;
+  border: 1.5px dashed rgba(28,28,28,0.35);
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(28,28,28,0.5);
+  font-size: 14px; line-height: 1; font-weight: 400;
+}
+.swatch.add-swatch:hover { color: var(--ink); border-color: rgba(28,28,28,0.7); }
+.swatch.custom { border-color: rgba(28,28,28,0.18); }
+.swatch.custom .swatch-x {
+  position: absolute; top: -5px; right: -5px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--ink); color: var(--cream);
+  font-size: 9px; line-height: 12px; text-align: center;
+  display: none; cursor: pointer;
+}
+.swatch.custom:hover .swatch-x { display: block; }
+#colour-picker-divider { width: 1px; height: 18px; background: rgba(28,28,28,0.1); margin: 0 2px; }
 
 #dict-card {
   position: fixed; z-index: 200;
@@ -552,7 +571,11 @@ body.mode-note { cursor: crosshair; }
   <div class="swatch" style="background:#F4B8C1" data-colour="#F4B8C1"></div>
   <div class="swatch" style="background:#B8D4F4" data-colour="#B8D4F4"></div>
   <div class="swatch" style="background:#D4D0CB" data-colour="#D4D0CB"></div>
+  <div id="custom-swatches" style="display:flex; gap:6px;"></div>
+  <div id="colour-picker-divider"></div>
+  <div class="swatch add-swatch" id="add-swatch" title="Pick a custom colour">+</div>
 </div>
+<input type="color" id="custom-colour-input" style="position:absolute; left:-9999px; opacity:0;" value="#F5E642">
 
 <button id="hl-remove">Remove highlight</button>
 
@@ -720,6 +743,37 @@ let pageBlobs = {}; // cached PDF data by hash for in-memory re-open
 const undoStack = [];
 const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
 
+// ── IndexedDB PDF cache ────────────────────────
+const IDB_NAME = 'atheneum-pdfs', IDB_STORE = 'pdfs';
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbPut(hash, buffer) {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(buffer, hash);
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+    });
+  } catch (e) { console.warn('idb put failed', e); }
+}
+async function idbGet(hash) {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const r = tx.objectStore(IDB_STORE).get(hash);
+      r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error);
+    });
+  } catch (e) { return null; }
+}
+
 // ── API helpers ────────────────────────────────
 async function api(method, url, body) {
   const opts = { method, credentials: 'same-origin', headers: {} };
@@ -781,8 +835,22 @@ function simpleHash(str) {
 function loadFile(file) {
   const hash = simpleHash(file.name + '_' + file.size);
   const reader = new FileReader();
-  reader.onload = e => initPDF(e.target.result, hash, file.name);
+  reader.onload = e => {
+    idbPut(hash, e.target.result.slice(0));
+    initPDF(e.target.result, hash, file.name);
+  };
   reader.readAsArrayBuffer(file);
+}
+
+async function reopenFromLibrary(book) {
+  const buf = await idbGet(book.content_hash);
+  if (!buf) {
+    toast('This PDF isn\u2019t cached locally — drop the file again to open');
+    return false;
+  }
+  await initPDF(buf, book.content_hash, book.filename || 'Untitled');
+  closeSidebar();
+  return true;
 }
 
 async function initPDF(data, hash, filename) {
@@ -983,12 +1051,62 @@ function showColourPicker(x, y) {
 }
 function hideColourPicker() { document.getElementById('colour-picker').classList.remove('visible'); }
 
-document.querySelectorAll('.swatch').forEach(sw => {
+document.querySelectorAll('#colour-picker > .swatch[data-colour]').forEach(sw => {
   sw.addEventListener('click', () => {
     applyHighlight(sw.dataset.colour); hideColourPicker(); setMode(null);
   });
 });
-document.addEventListener('mousedown', e => { if (!e.target.closest('#colour-picker')) hideColourPicker(); });
+
+// ── Custom colour swatches ─────────────────────
+const CUSTOM_KEY = 'atheneum.custom-swatches';
+function loadCustomSwatches() {
+  try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); } catch(e) { return []; }
+}
+function saveCustomSwatches(list) {
+  localStorage.setItem(CUSTOM_KEY, JSON.stringify(list.slice(0, 8)));
+}
+function renderCustomSwatches() {
+  const cont = document.getElementById('custom-swatches');
+  cont.innerHTML = '';
+  loadCustomSwatches().forEach(c => {
+    const sw = document.createElement('div');
+    sw.className = 'swatch custom';
+    sw.style.background = c;
+    sw.dataset.colour = c;
+    sw.title = c;
+    const x = document.createElement('span');
+    x.className = 'swatch-x'; x.textContent = '\u00d7';
+    x.addEventListener('click', e => {
+      e.stopPropagation();
+      const list = loadCustomSwatches().filter(v => v !== c);
+      saveCustomSwatches(list); renderCustomSwatches();
+    });
+    sw.appendChild(x);
+    sw.addEventListener('click', () => {
+      applyHighlight(c); hideColourPicker(); setMode(null);
+    });
+    cont.appendChild(sw);
+  });
+}
+renderCustomSwatches();
+
+const customColourInput = document.getElementById('custom-colour-input');
+document.getElementById('add-swatch').addEventListener('click', e => {
+  e.stopPropagation();
+  customColourInput.click();
+});
+customColourInput.addEventListener('change', () => {
+  const c = customColourInput.value;
+  const list = loadCustomSwatches();
+  if (!list.includes(c)) { list.unshift(c); saveCustomSwatches(list); renderCustomSwatches(); }
+  // Apply immediately if a selection is still pending
+  if (pendingRange) { applyHighlight(c); hideColourPicker(); setMode(null); }
+  else toast('Saved \u2014 use it for your next highlight');
+});
+
+document.addEventListener('mousedown', e => {
+  if (!e.target.closest('#colour-picker') && !e.target.closest('#custom-colour-input')) hideColourPicker();
+});
 
 async function applyHighlight(colour) {
   if (!pendingRange || !currentDocHash) return;
@@ -1440,8 +1558,8 @@ function renderSpine(container, book) {
 
   spine.addEventListener('click', e => {
     if (e.target.closest('.book-export-btn') || e.target.closest('.captures-section')) return;
-    if (book.content_hash === currentDocHash) closeSidebar();
-    else toast('To open: drop the original PDF again');
+    if (book.content_hash === currentDocHash) { closeSidebar(); return; }
+    reopenFromLibrary(book);
   });
 
   container.appendChild(spine);
